@@ -2,9 +2,11 @@ package com.example.creditcardexpensetracker.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
@@ -33,6 +35,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -94,6 +98,9 @@ public class MemberTabActivity extends AppCompatActivity implements ExpenseListA
         toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.action_admin) {
                 openAdmin();
+                return true;
+            } else if (item.getItemId() == R.id.action_change_name) {
+                changeNameDialog();
                 return true;
             } else if (item.getItemId() == R.id.action_switch_person) {
                 AppSession.logout(this);
@@ -248,6 +255,40 @@ public class MemberTabActivity extends AppCompatActivity implements ExpenseListA
         rvPayments.setVisibility(showExpenses ? View.GONE : View.VISIBLE);
         boolean empty = showExpenses ? rows.isEmpty() : payments.isEmpty();
         tvEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+    }
+
+    private void changeNameDialog() {
+        Member me = findMember(AppSession.currentMemberId);
+        if (me == null) return;
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_member_name, null);
+        TextInputLayout til = view.findViewById(R.id.tilMemberName);
+        TextInputEditText et = view.findViewById(R.id.etMemberName);
+        et.setText(me.name);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.dialog_change_name_title)
+                .setView(view)
+                .setPositiveButton(R.string.btn_save, null)
+                .setNegativeButton(R.string.btn_cancel, null)
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = et.getText().toString().trim();
+            if (name.isEmpty()) {
+                til.setError(getString(R.string.err_required));
+                return;
+            }
+            for (Member m : members) {
+                if (m.id != me.id && m.name.equalsIgnoreCase(name)) {
+                    til.setError(getString(R.string.err_member_exists));
+                    return;
+                }
+            }
+            viewModel.renameMe(me.id, name, ok -> {
+                dialog.dismiss();
+                if (ok) Snackbar.make(fab, R.string.msg_name_changed, Snackbar.LENGTH_SHORT).show();
+            });
+        }));
+        dialog.show();
     }
 
     public ExpenseListAdapter.Row getRow(long expenseId) {

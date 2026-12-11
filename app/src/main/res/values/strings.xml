@@ -150,6 +150,9 @@
     <string name="fmt_outstanding">Outstanding %1$s</string>
     <string name="fmt_credit">Credit %1$s</string>
     <string name="dash">-</string>
+    <string name="action_change_name">Change my name</string>
+    <string name="dialog_change_name_title">Change your name</string>
+    <string name="msg_name_changed">Name updated</string>
 
     <string-array name="currencies">
         <item>PKR</item>

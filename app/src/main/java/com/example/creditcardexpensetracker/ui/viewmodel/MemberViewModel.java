@@ -53,6 +53,10 @@ public class MemberViewModel extends AndroidViewModel {
         mRepository.addPayment(p, cb);
     }
 
+    public void renameMe(long id, String name, AppRepository.Callback<Boolean> cb) {
+        mRepository.renameMember(id, name, cb);
+    }
+
     public void runInBackground(Runnable r) {
         mRepository.execute(r);
     }

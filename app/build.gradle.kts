@@ -32,6 +32,12 @@ android {
     }
 }
 
+tasks.withType<JavaCompile>().configureEach {
+    if (name == "compileDebugJavaWithJavac" || name == "compileReleaseJavaWithJavac") {
+        options.compilerArgs.addAll(listOf("-processor", "androidx.room.RoomProcessor"))
+    }
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
     implementation(libs.activity.ktx)

@@ -18,7 +18,27 @@ Mobile Application Development (CS02310) lab project, Section W, The University 
 | Milestone | Tag | Contents |
 | --- | --- | --- |
 | Task 1: UI and layouts | `task-1` | Every screen built as XML layouts, with menus, strings, colours (light and dark), dimensions, icons, Activity shells and manifest entries |
-| Task 2 | planned | Navigation between screens, sample data, list adapters, input validation, Room database |
+| Task 2: Java linking | | Activities linked to their views with `findViewById`, navigation with Intents, RecyclerView adapters, dialogs, date picker, screenshot picker and input validation, all running on in-memory sample data |
+| Task 3: Logic | | Room database (entities, DAOs, repository), ViewModels with LiveData, SharedPreferences for the chosen user, due date rules, international fees, oldest-first payment matching, PIN hashing and permission checks |
+| Task 4: Testing and finalization | | JUnit tests for the rules, Room and Espresso instrumented tests, change own name, app icon, README |
+
+## Features
+
+- First launch setup: the card holder enters their name, the card name and an admin PIN
+- "Who are you?" screen; picking the admin asks for the PIN
+- Every user's tab can be viewed by anyone. Other people's tabs are read only
+- Summary card with what is due by the next 9th, what is overdue, and total outstanding (or credit)
+- Expenses grouped by due date with Paid, Partial or Unpaid status, and a detail sheet with the fee breakdown
+- Mark paid on your own expense, or record a lump sum payment with an optional screenshot
+- Admin area (PIN): add, edit and delete expenses, add, rename and remove users, change fee rates, card name and PIN
+- Foreign currency expenses use a fixed exchange rate and add FTF, FED, advance tax and IT sales tax automatically
+
+## Business rules
+
+- Cut-off is the 21st in 31-day months and the 20th in all other months. Expenses on or before the cut-off are due on the 9th of the next month, later ones on the 9th of the month after
+- International fees (defaults, editable): FTF 4% of the base, FED 16% of the FTF, advance tax 0.5% of the base, IT sales tax 5% of the base for IT/digital services. Each part is rounded to 2 decimals (half up)
+- Payments linked to an expense pay that expense first. Other payments are applied to the oldest due expense first. Anything extra is credit
+- All money is calculated with `BigDecimal` and stored in paisa
 
 ## Required tools
 
@@ -39,24 +59,35 @@ Mobile Application Development (CS02310) lab project, Section W, The University 
 
 To check out exactly what was submitted for Task 1, run `git checkout task-1`.
 
+## Running the tests
+
+- Unit tests (due dates, fees, payment matching, summary figures, PIN hashing): right click `app/src/test` and choose **Run Tests**, or run `gradlew test`
+- Instrumented tests (Room database and Espresso UI tests): start an emulator, then right click `app/src/androidTest` and choose **Run Tests**, or run `gradlew connectedAndroidTest`. These tests clear the app's data
+
 ## Database configuration
 
-No database setup is needed. The app is designed to run fully offline on one device using Room (SQLite), stored in the app's private storage, so there is no server, account or connection string. Room is already added as a dependency; the database itself is created in code from Task 2 onwards.
+No database setup is needed. The app runs fully offline on one device using Room (SQLite). The database `cc_tracker.db` is created automatically in the app's private storage, so there is no server, account or connection string. Payment screenshots are copied into the app's own storage. The PIN is stored as a salted SHA-256 hash.
 
 ## Project structure
 
 | Path | Contents |
 | --- | --- |
-| `app/src/main/java/com/example/creditcardexpensetracker/` | `MainActivity`, which opens the Setup screen |
-| `app/src/main/java/com/example/creditcardexpensetracker/ui/` | Activity classes for each screen |
+| `app/src/main/java/com/example/creditcardexpensetracker/` | `MainActivity`, which decides which screen to open |
+| `.../ui/` | Activities, the PIN dialog and the expense detail bottom sheet |
+| `.../ui/adapters/` | RecyclerView adapters |
+| `.../ui/viewmodel/` | ViewModels |
+| `.../data/` | Room entities, DAOs, database and repository |
+| `.../logic/` | Due dates, fees, payment matching, summary figures, money and PIN helpers |
+| `.../util/` | Session, intent extras, formatting and insets helpers |
+| `app/src/test/` | JUnit tests |
+| `app/src/androidTest/` | Room and Espresso tests |
 | `app/src/main/res/layout/` | Screen, list row, dialog and bottom sheet layouts |
 | `app/src/main/res/menu/` | Toolbar and item menus |
 | `app/src/main/res/values/`, `values-night/` | Strings, colours, dimensions and themes for light and dark mode |
 | `app/src/main/res/drawable/` | Vector icons and shape backgrounds |
 
-## Known limitations (Task 1)
+## Known limitations
 
-- Activities only call `setContentView()`, so buttons have no actions yet and the app stays on the Setup screen. The other screens can be viewed in Android Studio's Layout Editor, which shows them with sample data.
-- Lists have no adapters or data yet, and the member chips on the member tab only have design-time names.
-- Empty-state messages and input error areas are in the layouts but are not triggered yet; there is no input validation.
-- The status bar icons are hard to read on the light app background (edge-to-edge drawing without light status bar icons).
+- Data is stored on one phone only, it is not shared between devices
+- Exchange rates are typed in by the admin, there is no live rate
+- The Espresso tests use short waits for background database work, so they can be slow on a slow emulator

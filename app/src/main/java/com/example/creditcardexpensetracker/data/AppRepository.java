@@ -167,6 +167,23 @@ public class AppRepository {
         });
     }
 
+    public void renameMember(long id, String name, Callback<Boolean> cb) {
+        if (!AppSession.adminUnlocked && id != AppSession.currentMemberId) {
+            post(cb, false);
+            return;
+        }
+        executor.execute(() -> {
+            Member m = db.memberDao().getById(id);
+            if (m == null) {
+                post(cb, false);
+                return;
+            }
+            m.name = name;
+            db.memberDao().update(m);
+            post(cb, true);
+        });
+    }
+
     public void getExpense(long id, Callback<Expense> cb) {
         executor.execute(() -> post(cb, db.expenseDao().getById(id)));
     }
