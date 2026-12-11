@@ -9,11 +9,18 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.creditcardexpensetracker.R;
+import com.example.creditcardexpensetracker.data.AppRepository;
 import com.example.creditcardexpensetracker.data.Expense;
 import com.example.creditcardexpensetracker.data.Member;
-import com.example.creditcardexpensetracker.ui.sample.SampleData;
+import com.example.creditcardexpensetracker.logic.DueDates;
+import com.example.creditcardexpensetracker.logic.FeeBreakdown;
+import com.example.creditcardexpensetracker.logic.FeeRates;
+import com.example.creditcardexpensetracker.logic.Fees;
+import com.example.creditcardexpensetracker.logic.Money;
+import com.example.creditcardexpensetracker.ui.viewmodel.ExpenseViewModel;
 import com.example.creditcardexpensetracker.util.AppSession;
 import com.example.creditcardexpensetracker.util.Extras;
 import com.example.creditcardexpensetracker.util.Formatters;
@@ -25,6 +32,7 @@ import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -45,6 +53,9 @@ public class AddEditExpenseActivity extends AppCompatActivity {
     String currency = "PKR";
     LocalDate date = LocalDate.now();
     Expense editing;
+    FeeRates rates = new FeeRates();
+    ExpenseViewModel viewModel;
+    MaterialToolbar toolbar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,7 +69,8 @@ public class AddEditExpenseActivity extends AppCompatActivity {
             return;
         }
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        viewModel = new ViewModelProvider(this).get(ExpenseViewModel.class);
+        toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
         tilMember = findViewById(R.id.tilMember);
@@ -81,11 +93,19 @@ public class AddEditExpenseActivity extends AppCompatActivity {
         tvTotal = findViewById(R.id.tvPreviewTotal);
         tvDue = findViewById(R.id.tvPreviewDueDate);
 
-        members = SampleData.activeMembers();
-        String[] names = new String[members.size()];
-        for (int i = 0; i < members.size(); i++) names[i] = members.get(i).name;
-        actvMember.setSimpleItems(names);
+        viewModel.getMembers().observe(this, list -> {
+            members = list;
+            String[] names = new String[members.size()];
+            for (int i = 0; i < members.size(); i++) names[i] = members.get(i).name;
+            actvMember.setSimpleItems(names);
+            if (editing != null) showMemberName();
+        });
         actvMember.setOnItemClickListener((p, v, pos, id) -> memberId = members.get(pos).id);
+
+        viewModel.getSettings(s -> {
+            rates = AppRepository.ratesFrom(s);
+            updatePreview();
+        });
 
         actvCurrency.setText(currency, false);
         actvCurrency.setOnItemClickListener((p, v, pos, id) -> {
@@ -114,15 +134,16 @@ public class AddEditExpenseActivity extends AppCompatActivity {
         etFxRate.addTextChangedListener(watcher);
         cbIt.setOnCheckedChangeListener((b, checked) -> updatePreview());
 
+        toolbar.getMenu().findItem(R.id.action_delete).setVisible(false);
         long id = getIntent().getLongExtra(Extras.EXTRA_EXPENSE_ID, -1);
         if (id != -1) {
-            editing = SampleData.getExpense(id);
-        }
-        if (editing != null) {
-            toolbar.setTitle(R.string.edit_expense_title);
-            fillForm();
-        } else {
-            toolbar.getMenu().findItem(R.id.action_delete).setVisible(false);
+            viewModel.getExpense(id, e -> {
+                if (e == null) return;
+                editing = e;
+                toolbar.setTitle(R.string.edit_expense_title);
+                toolbar.getMenu().findItem(R.id.action_delete).setVisible(true);
+                fillForm();
+            });
         }
         toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.action_delete) {
@@ -137,11 +158,17 @@ public class AddEditExpenseActivity extends AppCompatActivity {
         updatePreview();
     }
 
+    private void showMemberName() {
+        for (Member m : members) {
+            if (m.id == memberId) actvMember.setText(m.name, false);
+        }
+    }
+
     private void fillForm() {
         memberId = editing.memberId;
-        Member m = SampleData.getMember(memberId);
-        if (m != null) actvMember.setText(m.name, false);
+        showMemberName();
         date = LocalDate.parse(editing.date);
+        etDate.setText(Formatters.date(date.toString()));
         etDescription.setText(editing.description);
         currency = editing.currency;
         actvCurrency.setText(currency, false);
@@ -151,6 +178,7 @@ public class AddEditExpenseActivity extends AppCompatActivity {
             etFxRate.setText(editing.fxRate);
             cbIt.setChecked(editing.itService);
         }
+        updatePreview();
     }
 
     private void pickDate() {
@@ -165,25 +193,36 @@ public class AddEditExpenseActivity extends AppCompatActivity {
         picker.show(getSupportFragmentManager(), "date");
     }
 
+    private FeeBreakdown calculate() {
+        BigDecimal amount = Money.parse(etAmount.getText().toString());
+        if (amount == null || amount.signum() <= 0) return null;
+        BigDecimal fx = BigDecimal.ONE;
+        if (!currency.equals("PKR")) {
+            fx = Money.parse(etFxRate.getText().toString());
+            if (fx == null || fx.signum() <= 0) return null;
+        }
+        return Fees.compute(currency, amount, fx, cbIt.isChecked(), rates);
+    }
+
     private void updatePreview() {
-        String dash = getString(R.string.dash);
-        tvDue.setText(dash);
-        if (editing != null) {
-            tvBase.setText(Formatters.pkr(editing.basePaisa));
-            tvFtf.setText(Formatters.pkr(editing.ftfPaisa));
-            tvFed.setText(Formatters.pkr(editing.fedPaisa));
-            tvAdv.setText(Formatters.pkr(editing.advTaxPaisa));
-            tvIt.setText(Formatters.pkr(editing.itTaxPaisa));
-            tvTotal.setText(Formatters.pkr(editing.totalPaisa));
-            tvDue.setText(Formatters.date(editing.dueDate));
+        tvDue.setText(Formatters.date(DueDates.dueDate(date).toString()));
+        FeeBreakdown b = calculate();
+        if (b == null) {
+            String dash = getString(R.string.dash);
+            tvBase.setText(dash);
+            tvFtf.setText(dash);
+            tvFed.setText(dash);
+            tvAdv.setText(dash);
+            tvIt.setText(dash);
+            tvTotal.setText(dash);
             return;
         }
-        tvBase.setText(dash);
-        tvFtf.setText(dash);
-        tvFed.setText(dash);
-        tvAdv.setText(dash);
-        tvIt.setText(dash);
-        tvTotal.setText(dash);
+        tvBase.setText(Formatters.pkr(Money.toPaisa(b.base)));
+        tvFtf.setText(Formatters.pkr(Money.toPaisa(b.ftf)));
+        tvFed.setText(Formatters.pkr(Money.toPaisa(b.fed)));
+        tvAdv.setText(Formatters.pkr(Money.toPaisa(b.advTax)));
+        tvIt.setText(Formatters.pkr(Money.toPaisa(b.itTax)));
+        tvTotal.setText(Formatters.pkr(Money.toPaisa(b.total())));
     }
 
     private void save() {
@@ -209,26 +248,46 @@ public class AddEditExpenseActivity extends AppCompatActivity {
             ok = false;
         }
         if (!ok) return;
-        Toast.makeText(this, R.string.msg_expense_saved, Toast.LENGTH_SHORT).show();
-        finish();
+
+        FeeBreakdown b = calculate();
+        if (b == null) return;
+        Expense e = editing != null ? editing : new Expense();
+        e.memberId = memberId;
+        e.date = date.toString();
+        e.description = etDescription.getText().toString().trim();
+        e.currency = currency;
+        e.amountForeign = Money.round2(Money.parse(etAmount.getText().toString())).toPlainString();
+        if (currency.equals("PKR")) {
+            e.fxRate = "1";
+            e.itService = false;
+        } else {
+            e.fxRate = Money.parse(etFxRate.getText().toString()).toPlainString();
+            e.itService = cbIt.isChecked();
+        }
+        e.basePaisa = Money.toPaisa(b.base);
+        e.ftfPaisa = Money.toPaisa(b.ftf);
+        e.fedPaisa = Money.toPaisa(b.fed);
+        e.advTaxPaisa = Money.toPaisa(b.advTax);
+        e.itTaxPaisa = Money.toPaisa(b.itTax);
+        e.totalPaisa = Money.toPaisa(b.total());
+        e.dueDate = DueDates.dueDate(date).toString();
+
+        viewModel.save(e, v -> {
+            Toast.makeText(this, R.string.msg_expense_saved, Toast.LENGTH_SHORT).show();
+            finish();
+        });
     }
 
     private boolean positive(String s) {
-        try {
-            return Double.parseDouble(s) > 0;
-        } catch (NumberFormatException e) {
-            return false;
-        }
+        BigDecimal d = Money.parse(s);
+        return d != null && d.signum() > 0;
     }
 
     private void confirmDelete() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.dialog_delete_expense_title)
                 .setMessage(R.string.dialog_delete_expense_msg)
-                .setPositiveButton(R.string.btn_delete, (d, w) -> {
-                    SampleData.expenses.remove(editing);
-                    finish();
-                })
+                .setPositiveButton(R.string.btn_delete, (d, w) -> viewModel.delete(editing, v -> finish()))
                 .setNegativeButton(R.string.btn_cancel, null)
                 .show();
     }

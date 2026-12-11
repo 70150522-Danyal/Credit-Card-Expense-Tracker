@@ -4,12 +4,13 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.creditcardexpensetracker.R;
 import com.example.creditcardexpensetracker.data.Member;
 import com.example.creditcardexpensetracker.ui.adapters.MemberChoiceAdapter;
-import com.example.creditcardexpensetracker.ui.sample.SampleData;
+import com.example.creditcardexpensetracker.ui.viewmodel.MemberViewModel;
 import com.example.creditcardexpensetracker.util.AppSession;
 import com.example.creditcardexpensetracker.util.UiUtils;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -36,17 +37,14 @@ public class WhoAreYouActivity extends AppCompatActivity {
         RecyclerView rv = findViewById(R.id.rvMembers);
         adapter = new MemberChoiceAdapter(this::pickMember);
         rv.setAdapter(adapter);
-    }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        adapter.setMembers(SampleData.activeMembers());
+        MemberViewModel viewModel = new ViewModelProvider(this).get(MemberViewModel.class);
+        viewModel.getMembers().observe(this, members -> adapter.setMembers(members));
     }
 
     private void pickMember(Member m) {
         if (m.admin) {
-            PinDialog.show(this, pin -> pin.equals(SampleData.pin), () -> {
+            PinDialog.show(this, () -> {
                 AppSession.adminUnlocked = true;
                 goToTab(m);
             });
@@ -57,7 +55,7 @@ public class WhoAreYouActivity extends AppCompatActivity {
     }
 
     private void goToTab(Member m) {
-        AppSession.currentMemberId = m.id;
+        AppSession.setCurrentMember(this, m.id);
         startActivity(new Intent(this, MemberTabActivity.class));
         finish();
     }
@@ -67,7 +65,7 @@ public class WhoAreYouActivity extends AppCompatActivity {
             startActivity(new Intent(this, AdminActivity.class));
             return;
         }
-        PinDialog.show(this, pin -> pin.equals(SampleData.pin), () -> {
+        PinDialog.show(this, () -> {
             AppSession.adminUnlocked = true;
             startActivity(new Intent(this, AdminActivity.class));
         });

@@ -12,11 +12,12 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.creditcardexpensetracker.R;
-import com.example.creditcardexpensetracker.data.Member;
 import com.example.creditcardexpensetracker.data.Payment;
-import com.example.creditcardexpensetracker.ui.sample.SampleData;
+import com.example.creditcardexpensetracker.logic.Money;
+import com.example.creditcardexpensetracker.ui.viewmodel.MemberViewModel;
 import com.example.creditcardexpensetracker.util.AppSession;
 import com.example.creditcardexpensetracker.util.Formatters;
 import com.example.creditcardexpensetracker.util.UiUtils;
@@ -25,6 +26,11 @@ import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -38,6 +44,7 @@ public class RecordPaymentActivity extends AppCompatActivity {
 
     LocalDate date = LocalDate.now();
     Uri receiptUri;
+    MemberViewModel viewModel;
 
     ActivityResultLauncher<PickVisualMediaRequest> pickImage = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> {
@@ -66,12 +73,14 @@ public class RecordPaymentActivity extends AppCompatActivity {
         btnRemove = findViewById(R.id.btnRemoveReceipt);
         btnSubmit = findViewById(R.id.btnSubmitPayment);
 
-        Member me = SampleData.getMember(AppSession.currentMemberId);
-        if (me == null) {
-            finish();
-            return;
-        }
-        tvPayingAs.setText(getString(R.string.fmt_paying_as, me.name));
+        viewModel = new ViewModelProvider(this).get(MemberViewModel.class);
+        viewModel.getMember(AppSession.currentMemberId, me -> {
+            if (me == null) {
+                finish();
+                return;
+            }
+            tvPayingAs.setText(getString(R.string.fmt_paying_as, me.name));
+        });
 
         etDate.setText(Formatters.date(date.toString()));
         etDate.setOnClickListener(v -> pickDate());
@@ -111,27 +120,47 @@ public class RecordPaymentActivity extends AppCompatActivity {
 
     private void save() {
         tilAmount.setError(null);
-        double amount;
-        try {
-            amount = Double.parseDouble(etAmount.getText().toString());
-        } catch (NumberFormatException e) {
-            amount = 0;
-        }
-        if (amount <= 0) {
+        BigDecimal amount = Money.parse(etAmount.getText().toString());
+        if (amount == null || amount.signum() <= 0 || amount.scale() > 2) {
             tilAmount.setError(getString(R.string.err_amount));
             return;
         }
 
         Payment p = new Payment();
-        p.id = SampleData.nextId();
         p.memberId = AppSession.currentMemberId;
         p.date = date.toString();
-        p.amountPaisa = Math.round(amount * 100);
+        p.amountPaisa = Money.toPaisa(amount);
         p.note = etNote.getText().toString().trim();
-        p.receiptPath = receiptUri == null ? null : receiptUri.toString();
-        SampleData.payments.add(p);
+        btnSubmit.setEnabled(false);
 
-        Toast.makeText(this, R.string.msg_payment_saved, Toast.LENGTH_SHORT).show();
-        finish();
+        Uri uri = receiptUri;
+        viewModel.runInBackground(() -> {
+            if (uri != null) p.receiptPath = copyReceipt(uri);
+            runOnUiThread(() -> viewModel.addPayment(p, ok -> {
+                if (ok) {
+                    Toast.makeText(this, R.string.msg_payment_saved, Toast.LENGTH_SHORT).show();
+                    finish();
+                } else {
+                    btnSubmit.setEnabled(true);
+                }
+            }));
+        });
+    }
+
+    private String copyReceipt(Uri uri) {
+        File dir = new File(getFilesDir(), "receipts");
+        dir.mkdirs();
+        File out = new File(dir, "receipt_" + System.currentTimeMillis() + ".jpg");
+        try (InputStream in = getContentResolver().openInputStream(uri);
+             OutputStream os = new FileOutputStream(out)) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                os.write(buf, 0, n);
+            }
+            return out.getAbsolutePath();
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

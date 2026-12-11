@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.creditcardexpensetracker.R;
 import com.example.creditcardexpensetracker.data.Expense;
+import com.example.creditcardexpensetracker.logic.FifoResult;
 import com.example.creditcardexpensetracker.util.Formatters;
 import com.google.android.material.chip.Chip;
 
@@ -21,9 +22,9 @@ import java.util.List;
 
 public class ExpenseListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
-    public static final int PAID = 0;
-    public static final int PARTIAL = 1;
-    public static final int UNPAID = 2;
+    public static final int PAID = FifoResult.PAID;
+    public static final int PARTIAL = FifoResult.PARTIAL;
+    public static final int UNPAID = FifoResult.UNPAID;
 
     private static final int TYPE_HEADER = 0;
     private static final int TYPE_ROW = 1;

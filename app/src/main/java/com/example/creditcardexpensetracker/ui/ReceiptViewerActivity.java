@@ -6,6 +6,8 @@ import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.io.File;
+
 import com.example.creditcardexpensetracker.R;
 import com.example.creditcardexpensetracker.util.Extras;
 import com.example.creditcardexpensetracker.util.UiUtils;
@@ -25,7 +27,11 @@ public class ReceiptViewerActivity extends AppCompatActivity {
         ImageView iv = findViewById(R.id.ivReceiptFull);
         String path = getIntent().getStringExtra(Extras.EXTRA_RECEIPT_PATH);
         if (path != null) {
-            iv.setImageURI(Uri.parse(path));
+            if (path.startsWith("/")) {
+                iv.setImageURI(Uri.fromFile(new File(path)));
+            } else {
+                iv.setImageURI(Uri.parse(path));
+            }
         }
     }
 }

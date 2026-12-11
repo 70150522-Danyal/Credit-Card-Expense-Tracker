@@ -13,19 +13,16 @@ import androidx.annotation.Nullable;
 import com.example.creditcardexpensetracker.R;
 import com.example.creditcardexpensetracker.data.Expense;
 import com.example.creditcardexpensetracker.ui.adapters.ExpenseListAdapter;
-import com.example.creditcardexpensetracker.ui.sample.SampleData;
 import com.example.creditcardexpensetracker.util.Formatters;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 
 public class ExpenseDetailBottomSheet extends BottomSheetDialogFragment {
 
-    public static ExpenseDetailBottomSheet newInstance(long expenseId, long paid, int status, boolean canMarkPaid) {
+    public static ExpenseDetailBottomSheet newInstance(long expenseId, boolean canMarkPaid) {
         ExpenseDetailBottomSheet f = new ExpenseDetailBottomSheet();
         Bundle b = new Bundle();
         b.putLong("id", expenseId);
-        b.putLong("paid", paid);
-        b.putInt("status", status);
         b.putBoolean("canMark", canMarkPaid);
         f.setArguments(b);
         return f;
@@ -42,15 +39,19 @@ public class ExpenseDetailBottomSheet extends BottomSheetDialogFragment {
         super.onViewCreated(v, savedInstanceState);
         Bundle args = requireArguments();
         long id = args.getLong("id");
-        long paid = args.getLong("paid");
-        Expense e = SampleData.getExpense(id);
-        if (e == null) {
+        ExpenseListAdapter.Row row = null;
+        if (getActivity() instanceof MemberTabActivity) {
+            row = ((MemberTabActivity) getActivity()).getRow(id);
+        }
+        if (row == null) {
             dismiss();
             return;
         }
+        Expense e = row.expense;
+        long paid = row.paid;
 
         ((TextView) v.findViewById(R.id.tvDetailDescription)).setText(e.description);
-        ExpenseListAdapter.setStatusChip(v.findViewById(R.id.chipDetailStatus), args.getInt("status"));
+        ExpenseListAdapter.setStatusChip(v.findViewById(R.id.chipDetailStatus), row.status);
         ((TextView) v.findViewById(R.id.tvDetailDate)).setText(Formatters.date(e.date));
         ((TextView) v.findViewById(R.id.tvDetailDueDate)).setText(Formatters.date(e.dueDate));
 

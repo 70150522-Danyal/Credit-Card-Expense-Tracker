@@ -5,10 +5,10 @@ import android.os.Bundle;
 import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.creditcardexpensetracker.R;
-import com.example.creditcardexpensetracker.data.Member;
-import com.example.creditcardexpensetracker.ui.sample.SampleData;
+import com.example.creditcardexpensetracker.ui.viewmodel.SetupViewModel;
 import com.example.creditcardexpensetracker.util.UiUtils;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -18,12 +18,14 @@ public class SetupActivity extends AppCompatActivity {
     TextInputLayout tilAdminName, tilCardName, tilPin, tilPinConfirm;
     TextInputEditText etAdminName, etCardName, etPin, etPinConfirm;
     Button btnContinue;
+    SetupViewModel viewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_setup);
         UiUtils.fixInsets(this);
+        viewModel = new ViewModelProvider(this).get(SetupViewModel.class);
 
         tilAdminName = findViewById(R.id.tilAdminName);
         tilCardName = findViewById(R.id.tilCardName);
@@ -67,13 +69,10 @@ public class SetupActivity extends AppCompatActivity {
         }
         if (!ok) return;
 
-        Member admin = SampleData.getAdmin();
-        admin.name = name;
-        SampleData.cardName = card;
-        SampleData.pin = pin;
-        SampleData.setupDone = true;
-
-        startActivity(new Intent(this, WhoAreYouActivity.class));
-        finish();
+        btnContinue.setEnabled(false);
+        viewModel.setup(name, card, pin, id -> {
+            startActivity(new Intent(this, WhoAreYouActivity.class));
+            finish();
+        });
     }
 }
