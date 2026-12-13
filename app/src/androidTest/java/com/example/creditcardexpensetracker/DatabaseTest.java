@@ -10,16 +10,19 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.creditcardexpensetracker.data.AppDatabase;
+import com.example.creditcardexpensetracker.data.DemoData;
 import com.example.creditcardexpensetracker.data.Expense;
 import com.example.creditcardexpensetracker.data.Member;
 import com.example.creditcardexpensetracker.data.Payment;
 import com.example.creditcardexpensetracker.data.Setting;
+import com.example.creditcardexpensetracker.logic.FeeRates;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
@@ -119,6 +122,17 @@ public class DatabaseTest {
         List<Payment> payments = db.paymentDao().getForMemberNow(sara);
         assertEquals(1, payments.size());
         assertNull(payments.get(0).linkedExpenseId);
+    }
+
+    @Test
+    public void demoDataUsesExistingMembers() {
+        long ali = addMember("Ali", true);
+        long sara = addMember("Sara", false);
+        new DemoData(db, new FeeRates(), LocalDate.parse("2026-12-13")).fill();
+        assertEquals(2, db.memberDao().getActiveNow().size());
+        assertEquals(3, db.expenseDao().getForMemberNow(ali).size());
+        assertEquals(3, db.expenseDao().getForMemberNow(sara).size());
+        assertEquals(1, db.paymentDao().getForMemberNow(sara).size());
     }
 
     @Test

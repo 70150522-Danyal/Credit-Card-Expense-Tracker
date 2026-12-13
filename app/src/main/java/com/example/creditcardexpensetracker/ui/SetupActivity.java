@@ -3,6 +3,7 @@ package com.example.creditcardexpensetracker.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -38,6 +39,16 @@ public class SetupActivity extends AppCompatActivity {
         btnContinue = findViewById(R.id.btnSetupContinue);
 
         btnContinue.setOnClickListener(v -> save());
+
+        findViewById(R.id.btnUseDemo).setOnClickListener(v -> {
+            btnContinue.setEnabled(false);
+            v.setEnabled(false);
+            viewModel.setupDemo(r -> {
+                Toast.makeText(this, R.string.msg_demo_setup, Toast.LENGTH_LONG).show();
+                startActivity(new Intent(this, WhoAreYouActivity.class));
+                finish();
+            });
+        });
     }
 
     private void save() {

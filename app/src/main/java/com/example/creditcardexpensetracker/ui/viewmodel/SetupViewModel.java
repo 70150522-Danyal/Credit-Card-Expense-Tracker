@@ -16,6 +16,10 @@ public class SetupViewModel extends AndroidViewModel {
         mRepository = new AppRepository(application);
     }
 
+    public void setupDemo(AppRepository.Callback<Void> cb) {
+        mRepository.setupDemo(cb);
+    }
+
     public void setup(String adminName, String cardName, String pin, AppRepository.Callback<Long> cb) {
         mRepository.setup(adminName, cardName, pin, cb);
     }

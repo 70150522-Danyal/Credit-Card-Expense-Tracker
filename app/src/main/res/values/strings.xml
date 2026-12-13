@@ -151,6 +151,11 @@
     <string name="fmt_credit">Credit %1$s</string>
     <string name="dash">-</string>
     <string name="action_change_name">Change my name</string>
+    <string name="btn_use_demo">Use demo data instead</string>
+    <string name="btn_demo_data">Add demo data</string>
+    <string name="dialog_demo_msg">This adds sample expenses and payments for the members you already have. Nothing you entered is changed or removed.</string>
+    <string name="msg_demo_setup">Demo data loaded. The admin is Ali and the PIN is 1234</string>
+    <string name="msg_demo_added">Demo data added</string>
     <string name="dialog_change_name_title">Change your name</string>
     <string name="msg_name_changed">Name updated</string>
 

@@ -59,6 +59,12 @@ Mobile Application Development (CS02310) lab project, Section W, The University 
 
 To check out exactly what was submitted for Task 1, run `git checkout task-1`.
 
+## Demo data
+
+- On a fresh install, tap **Use demo data instead** on the Setup screen. It creates the card "HBL Visa Gold", the admin Ali (PIN `1234`) and three members with sample expenses and payments
+- On an install that already has members, open **Admin > Settings > Add demo data**. It adds sample expenses and payments for the members you already have and does not change anything you entered
+- Dates are based on today's date, so there is always a mix of overdue, due soon and next month expenses, plus partial payments, a fully paid expense and a member in credit
+
 ## Running the tests
 
 - Unit tests (due dates, fees, payment matching, summary figures, PIN hashing): right click `app/src/test` and choose **Run Tests**, or run `gradlew test`

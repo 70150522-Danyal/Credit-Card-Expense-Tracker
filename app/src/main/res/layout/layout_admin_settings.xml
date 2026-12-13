@@ -125,5 +125,13 @@
             android:text="@string/btn_change_pin"
             app:icon="@drawable/ic_lock" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDemoData"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/btn_demo_data" />
+
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

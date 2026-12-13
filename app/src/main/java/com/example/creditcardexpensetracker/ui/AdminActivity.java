@@ -162,6 +162,13 @@ public class AdminActivity extends AppCompatActivity implements AdminExpenseAdap
         Button btnSave = findViewById(R.id.btnSaveSettings);
         btnSave.setOnClickListener(v -> saveSettings());
         findViewById(R.id.btnChangePin).setOnClickListener(v -> changePinDialog());
+        findViewById(R.id.btnDemoData).setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.btn_demo_data)
+                .setMessage(R.string.dialog_demo_msg)
+                .setPositiveButton(R.string.btn_yes, (d, w) -> viewModel.addDemoData(r ->
+                        Toast.makeText(this, R.string.msg_demo_added, Toast.LENGTH_SHORT).show()))
+                .setNegativeButton(R.string.btn_cancel, null)
+                .show());
 
         viewModel.getSettings(s -> {
             etCardName.setText(s.get(AppRepository.CARD_NAME));

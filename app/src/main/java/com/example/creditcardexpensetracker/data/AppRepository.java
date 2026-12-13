@@ -10,6 +10,7 @@ import com.example.creditcardexpensetracker.logic.FeeRates;
 import com.example.creditcardexpensetracker.logic.PinHasher;
 import com.example.creditcardexpensetracker.util.AppSession;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -92,6 +93,27 @@ public class AppRepository {
             s.put(new Setting(IT_TAX_PCT, "5"));
             post(cb, id);
         });
+    }
+
+    public void setupDemo(Callback<Void> cb) {
+        setup("Ali", "HBL Visa Gold", "1234", id -> executor.execute(() -> {
+            fillDemo();
+            post(cb, null);
+        }));
+    }
+
+    public void addDemoData(Callback<Void> cb) {
+        if (!AppSession.adminUnlocked) return;
+        executor.execute(() -> {
+            fillDemo();
+            post(cb, null);
+        });
+    }
+
+    private void fillDemo() {
+        Map<String, String> settings = new HashMap<>();
+        for (Setting s : db.settingDao().getAll()) settings.put(s.key, s.value);
+        db.runInTransaction(() -> new DemoData(db, ratesFrom(settings), LocalDate.now()).fill());
     }
 
     public void checkPin(String pin, Callback<Boolean> cb) {

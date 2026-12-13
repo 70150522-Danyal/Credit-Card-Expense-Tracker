@@ -67,6 +67,10 @@ public class AdminViewModel extends AndroidViewModel {
         mRepository.saveSettings(values, cb);
     }
 
+    public void addDemoData(AppRepository.Callback<Void> cb) {
+        mRepository.addDemoData(cb);
+    }
+
     public void changePin(String current, String newPin, AppRepository.Callback<Boolean> cb) {
         mRepository.changePin(current, newPin, cb);
     }
