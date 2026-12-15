@@ -159,6 +159,102 @@
     <string name="dialog_change_name_title">Change your name</string>
     <string name="msg_name_changed">Name updated</string>
 
+    <!-- Splash, login and sign up -->
+    <string name="splash_tagline">Shared card, clear dues</string>
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Log in to see your card and dues</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_confirm_password">Confirm password</string>
+    <string name="hint_full_name">Full name</string>
+    <string name="hint_phone">Phone number</string>
+    <string name="btn_login">Log in</string>
+    <string name="btn_signup">Sign up</string>
+    <string name="link_to_signup">New here? Create an account</string>
+    <string name="link_to_login">Already have an account? Log in</string>
+    <string name="signup_title">Create account</string>
+    <string name="signup_subtitle">Sign up to start tracking the shared card</string>
+    <string name="cb_remember_email">Remember my email</string>
+    <string name="err_email">Enter a valid email</string>
+    <string name="err_password_length">Password must be at least 6 characters</string>
+    <string name="err_password_match">Passwords do not match</string>
+    <string name="err_phone">Enter a valid phone number</string>
+    <string name="msg_login_ok">Logged in</string>
+    <string name="msg_signup_ok">Account created</string>
+    <string name="msg_logged_out">Logged out</string>
+    <string name="fmt_auth_failed">Failed: %1$s</string>
+    <string name="msg_no_internet">Check your internet connection</string>
+
+    <!-- Home and bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_expenses">Expenses</string>
+    <string name="nav_notices">Notices</string>
+    <string name="nav_profile">Profile</string>
+    <string name="fmt_hello">Hello, %1$s</string>
+    <string name="home_subtitle">Here is how the shared card looks today</string>
+    <string name="label_card">Card</string>
+    <string name="label_total_spent">Total spent</string>
+    <string name="label_expenses_count">Expenses</string>
+    <string name="label_members_count">Members</string>
+    <string name="btn_open_tabs">Open member tabs</string>
+    <string name="btn_open_admin">Admin area</string>
+    <string name="recent_activity">Recent activity</string>
+    <string name="empty_activity">No activity yet</string>
+    <string name="card_not_set">Not set up yet</string>
+    <string name="cd_card_banner">Credit card picture</string>
+    <string name="cd_avatar">Profile picture</string>
+    <string name="cd_logo">App logo</string>
+
+    <!-- Expenses list and details -->
+    <string name="hint_search_expenses">Search expenses</string>
+    <string name="sort_newest">Newest</string>
+    <string name="sort_oldest">Oldest</string>
+    <string name="sort_amount">Highest amount</string>
+    <string name="empty_expenses">No expenses yet. Tap + to add one.</string>
+    <string name="expense_detail_title">Expense details</string>
+    <string name="label_member">Member</string>
+    <string name="label_description">Description</string>
+    <string name="label_currency">Currency</string>
+    <string name="label_type">Type</string>
+    <string name="type_local">Local (PKR)</string>
+    <string name="type_foreign">Foreign</string>
+    <string name="msg_expense_deleted">Expense deleted</string>
+    <string name="msg_expense_not_found">Expense not found</string>
+
+    <!-- Notices -->
+    <string name="notices_title">Notice board</string>
+    <string name="hint_search_notices">Search notices</string>
+    <string name="empty_notices">No notices yet. Tap + to post one.</string>
+    <string name="add_notice_title">New notice</string>
+    <string name="edit_notice_title">Edit notice</string>
+    <string name="hint_notice_title">Title</string>
+    <string name="hint_notice_message">Message</string>
+    <string name="btn_save_notice">Save notice</string>
+    <string name="dialog_delete_notice_title">Delete notice?</string>
+    <string name="dialog_delete_notice_msg">This notice will be removed for everyone.</string>
+    <string name="msg_notice_saved">Notice saved</string>
+    <string name="msg_notice_updated">Notice updated</string>
+    <string name="msg_notice_deleted">Notice deleted</string>
+    <string name="fmt_notice_by">By %1$s</string>
+
+    <!-- Profile -->
+    <string name="profile_title">My profile</string>
+    <string name="btn_edit_profile">Edit profile</string>
+    <string name="btn_logout">Log out</string>
+    <string name="btn_delete_account">Delete account</string>
+    <string name="settings_title">Settings</string>
+    <string name="pref_dark_mode">Dark mode</string>
+    <string name="pref_due_reminder">Show due date reminder on home</string>
+    <string name="dialog_edit_profile_title">Edit profile</string>
+    <string name="dialog_logout_title">Log out?</string>
+    <string name="dialog_logout_msg">You will need to log in again.</string>
+    <string name="dialog_delete_account_title">Delete account?</string>
+    <string name="dialog_delete_account_msg">Your login and profile will be deleted. Card data on this phone is kept.</string>
+    <string name="msg_profile_updated">Profile updated</string>
+    <string name="msg_account_deleted">Account deleted</string>
+    <string name="msg_relogin_needed">Please log in again, then try deleting</string>
+    <string name="fmt_due_reminder">Next payment date is %1$s</string>
+
     <string-array name="currencies">
         <item>PKR</item>
         <item>USD</item>

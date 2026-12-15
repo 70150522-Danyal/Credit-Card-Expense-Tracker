@@ -28,6 +28,7 @@ import com.example.creditcardexpensetracker.ui.adapters.AdminMemberAdapter;
 import com.example.creditcardexpensetracker.ui.viewmodel.AdminViewModel;
 import com.example.creditcardexpensetracker.util.AppSession;
 import com.example.creditcardexpensetracker.util.Extras;
+import com.example.creditcardexpensetracker.util.FirebaseHelper;
 import com.example.creditcardexpensetracker.util.Formatters;
 import com.example.creditcardexpensetracker.util.UiUtils;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -274,7 +275,11 @@ public class AdminActivity extends AppCompatActivity implements AdminExpenseAdap
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.dialog_delete_expense_title)
                 .setMessage(R.string.dialog_delete_expense_msg)
-                .setPositiveButton(R.string.btn_delete, (d, w) -> viewModel.deleteExpense(e))
+                .setPositiveButton(R.string.btn_delete, (d, w) -> {
+                    viewModel.deleteExpense(e);
+                    FirebaseHelper.logActivity("Expense deleted: " + e.description);
+                    Toast.makeText(this, R.string.msg_expense_deleted, Toast.LENGTH_SHORT).show();
+                })
                 .setNegativeButton(R.string.btn_cancel, null)
                 .show();
     }

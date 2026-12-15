@@ -23,6 +23,7 @@ import com.example.creditcardexpensetracker.logic.Money;
 import com.example.creditcardexpensetracker.ui.viewmodel.ExpenseViewModel;
 import com.example.creditcardexpensetracker.util.AppSession;
 import com.example.creditcardexpensetracker.util.Extras;
+import com.example.creditcardexpensetracker.util.FirebaseHelper;
 import com.example.creditcardexpensetracker.util.Formatters;
 import com.example.creditcardexpensetracker.util.UiUtils;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -272,7 +273,9 @@ public class AddEditExpenseActivity extends AppCompatActivity {
         e.totalPaisa = Money.toPaisa(b.total());
         e.dueDate = DueDates.dueDate(date).toString();
 
+        boolean isNew = e.id == 0;
         viewModel.save(e, v -> {
+            FirebaseHelper.logActivity((isNew ? "Expense added: " : "Expense edited: ") + e.description);
             Toast.makeText(this, R.string.msg_expense_saved, Toast.LENGTH_SHORT).show();
             finish();
         });
@@ -287,7 +290,11 @@ public class AddEditExpenseActivity extends AppCompatActivity {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.dialog_delete_expense_title)
                 .setMessage(R.string.dialog_delete_expense_msg)
-                .setPositiveButton(R.string.btn_delete, (d, w) -> viewModel.delete(editing, v -> finish()))
+                .setPositiveButton(R.string.btn_delete, (d, w) -> viewModel.delete(editing, v -> {
+                    FirebaseHelper.logActivity("Expense deleted: " + editing.description);
+                    Toast.makeText(this, R.string.msg_expense_deleted, Toast.LENGTH_SHORT).show();
+                    finish();
+                }))
                 .setNegativeButton(R.string.btn_cancel, null)
                 .show();
     }
