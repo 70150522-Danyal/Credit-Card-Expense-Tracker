@@ -107,3 +107,5 @@ The APK is in `app/build/outputs/apk/debug/app-debug.apk` after **Build > Build 
 - Expense data is stored on one phone, it is not shared between devices
 - Notices, profiles and the activity log need internet
 - Exchange rates are typed in by the admin, there is no live rate
+
+Fakiha Nadeem: Notices screen layouts, use case description, testing of login and sign up
